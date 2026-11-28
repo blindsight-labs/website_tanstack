@@ -39,6 +39,13 @@ DOCS = [
      "How Blindsight handles personal data on the platform, as controller.", None),
 ]
 
+# Documents corrected after they took effect: the date of the last factual correction,
+# shown after the effective date. The version and the effective date do not change.
+UPDATED = {
+    "subprocessors": "28 November 2026",
+    "privacy": "28 November 2026",
+}
+
 LINK_MAP = {
     "https://blindsight.io/platform/legal/eula": "/platform/legal/eula/",
     "https://blindsight.io/platform/legal/dpa": "/platform/legal/dpa/",
@@ -356,6 +363,8 @@ def main() -> int:
         assert m, f"{src}: no version line"
         version = m.group(1)
         effective = eff or a.effective
+        updated = UPDATED.get(slug)
+        dates = html.escape(effective) + (f" &middot; Updated {html.escape(updated)}" if updated else "")
         body_md = md
         if slug != "eula":
             # the page shows the version and the scope line itself, above; drop the document's two identical lines
@@ -368,7 +377,7 @@ def main() -> int:
         content = (
             f'<main id="main" class="pp-container pl-doc">\n  <div class="pp-tag">// Platform legal</div>\n'
             f'  <h1 class="pp-title">{html.escape("Blindsight " + title)}</h1>\n'
-            f'  <div class="pp-updated">Version {version} &middot; Effective {html.escape(effective)}</div>\n'
+            f'  <div class="pp-updated">Version {version} &middot; Effective {dates}</div>\n'
             f'  <p class="pl-print-url">blindsight.io/platform/legal/{slug}</p>\n'
             f"  {scope_line()}\n  {raw_link}"
             f'  <div class="pp-section">\n{body}\n  </div>\n</main>\n'
@@ -379,7 +388,7 @@ def main() -> int:
         if slug == "eula":
             shutil.copyfile(eula_path, d / "EULA-1.0.md")
             assert sha((d / "EULA-1.0.md").read_bytes()) == EULA_SHA256
-        index_items.append((slug, title, desc, version, effective))
+        index_items.append((slug, title, desc, version, dates))
         print(f"{slug}: version {version}, effective {effective}, {len(body)} bytes of html")
 
     tp = third_party_content(a.notices, a.effective, a.product_name)
@@ -390,7 +399,7 @@ def main() -> int:
 
     li = "\n".join(
         f'    <li><a href="/platform/legal/{s}/"><span class="pl-name">{html.escape(t)}</span>'
-        f'<span class="pl-desc">{html.escape(d)}</span><span class="pl-meta">Version {v} &middot; Effective {html.escape(e)}</span></a></li>'
+        f'<span class="pl-desc">{html.escape(d)}</span><span class="pl-meta">Version {v} &middot; Effective {e}</span></a></li>'
         for s, t, d, v, e in index_items
     ) + (
         '\n    <li><a href="/platform/legal/third-party/"><span class="pl-name">Third-party licences</span>'
