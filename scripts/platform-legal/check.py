@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 EULA_SHA256 = "2006c54f53548282ff652423ef2a1590d43fa6dcadde87e8bf954ad2e704f2a7"
 APP_ROUTES = {"/", "/privacy", "/imprint", "/contact"}  # pages of the React app, not files
-PAGES = ["", "eula/", "dpa/", "subprocessors/", "privacy/", "third-party/"]
+PAGES = ["", "eula/", "dpa/", "dpa/1.0/", "subprocessors/", "privacy/", "third-party/"]
 
 
 def get(base: str | None, path: str) -> bytes:
