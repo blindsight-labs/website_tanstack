@@ -371,7 +371,7 @@
 <main id="main" class="pp-container pl-doc">
   <div class="pp-tag">// Platform legal</div>
   <h1 class="pp-title">Blindsight Sub-processors</h1>
-  <div class="pp-updated">Version 1.0 &middot; Effective 19 November 2026</div>
+  <div class="pp-updated">Version 1.0 &middot; Effective 19 November 2026 &middot; Updated 28 November 2026</div>
   <p class="pl-print-url">blindsight.io/platform/legal/subprocessors</p>
   <p class="pl-scope">This document covers the Blindsight platform (the console, the desktop apps and the APIs). The blindsight.io website has its own <a href="/privacy">privacy policy</a>.</p>
     <div class="pp-section">
@@ -409,14 +409,14 @@
 <thead><tr><th scope="col">Provider</th><th scope="col">Role</th><th scope="col">Why it is not a sub-processor for Customer Personal Data</th></tr></thead>
 <tbody>
 <tr><td>Keygen</td><td>Licence validation and issuing</td><td>The platform sends Keygen only the workspace's licence key and aggregate usage counters. No names, e-mail addresses, prompts, device or user data. Keygen also holds the billing contact for Blindsight's own licensing, which is Blindsight's controller data (section 5). Keygen states that its main servers are in the United States.</td></tr>
-<tr><td>Amazon Web Services' content delivery network, operated by Blindsight as downloads.blindsight.io</td><td>Distribution of installers, update manifests and model files to devices</td><td>Files and manifests only; the download network holds no Customer Personal Data. A device that fetches an update connects to that network, so its IP address reaches AWS there, as in any web download, under the AWS data processing terms; no other customer data does</td></tr>
+<tr><td>Amazon Web Services' content delivery network, operated by Blindsight as downloads.blindsight.io</td><td>Distribution of installers, update manifests and model files to devices</td><td>Files and manifests only; the download network holds no Customer Personal Data. The files are stored by Amazon Web Services in the United States (US East, N. Virginia), and the network keeps no access logs. A device that fetches an update connects to that network, so its IP address reaches AWS there, as in any web download, under the AWS data processing terms; no other customer data does</td></tr>
 <tr><td>Public internet sources (for example public domain registration records)</td><td>Classification of web hosts that are not yet known</td><td>Only a host name or domain is sent, never a workspace, device or person</td></tr>
 <tr><td>Publishers of public network reference data</td><td>The desktop agent downloads public reference data that it needs to operate</td><td>A plain download initiated by the device. No Customer Personal Data is sent beyond the device's IP address, which any web request reveals</td></tr>
 </tbody></table></div>
 <h2>5. Providers used by Blindsight as controller</h2>
 <p><span class="ln">These providers process personal data for Blindsight's own purposes (billing, licensing and support). They are described in the Blindsight privacy notice, not here. One line each:</span></p>
 <ul>
-<li>Stripe (Stripe Payments Europe, Ltd. and Stripe, Inc.): card and invoice payments for self-serve subscriptions, through a separate licence console; Stripe collects payer name, billing address, tax identifier and payment details at checkout, and acts as a separate controller for payment processing under its own terms.</li>
+<li>Stripe (Stripe Payments Europe, Ltd. and Stripe, Inc.): card and invoice payments for self-serve subscriptions, through a separate licence console; Stripe collects payer name, billing address, tax identifier and payment details at checkout, and acts as a separate controller for payment processing under its own terms. The licence console sends Stripe the organisation's name and billing country, the billing contact's e-mail address for an individually agreed offer, and, for API plans, the number of units used in each billing period.</li>
 <li>Keygen, United States: licence records, including the Customer's billing contact name and e-mail address where Blindsight creates a Keygen user for the account. Safeguard: the European Commission's Standard Contractual Clauses (Implementing Decision (EU) 2021/914), which Keygen's terms incorporate (<a href="https://keygen.sh/terms/">https://keygen.sh/terms/</a>, section 12).</li>
 <li>Amazon Web Services EMEA SARL, Ireland: hosting of the licence console, its database and backups.</li>
 <li>Fonts: the platform console and the licence console serve their fonts from Blindsight's own servers, so no font request goes to a third party.</li>
