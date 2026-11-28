@@ -32,7 +32,7 @@ DOCS = [
     ("eula", "EULA-1.0.md", "Endpoint Licence Agreement",
      "The licence agreement for the Blindsight desktop software and hosted service.", "18 November 2026"),
     ("dpa", "final/DPA.md", "Data Processing Agreement",
-     "How Blindsight processes personal data on behalf of its customers.", None),
+     "How Blindsight processes personal data on behalf of its customers.", "28 November 2026"),
     ("subprocessors", "final/SUBPROCESSORS.md", "Sub-processors",
      "The providers Blindsight uses to process customer data.", None),
     ("privacy", "final/PRIVACY-NOTICE.md", "Privacy Notice",
@@ -46,9 +46,21 @@ UPDATED = {
     "privacy": "28 November 2026",
 }
 
+# The data processing agreement is accepted by hash in the platform. Each version's text must have the hash
+# the platform records (SHA-256 of the text with LF line ends and one final newline).
+DPA_SHA256 = {
+    "1.0": "461c807dffc0a2bb9f19834b570934a9d233de858ec7d98d77ee59d85a6f3a96",
+    "1.1": "07e8b87b183955200be8d4ca1b2190381da3cc6a1136409b471a43c1a8a53347",
+}
+# Earlier versions kept at a versioned address: slug, version, source, effective date, replaced on.
+EARLIER = [
+    ("dpa", "1.0", "final/DPA-1.0.md", "19 November 2026", "28 November 2026"),
+]
+
 LINK_MAP = {
     "https://blindsight.io/platform/legal/eula": "/platform/legal/eula/",
     "https://blindsight.io/platform/legal/dpa": "/platform/legal/dpa/",
+    "https://blindsight.io/platform/legal/dpa/1.0": "/platform/legal/dpa/1.0/",
     "https://blindsight.io/platform/legal/subprocessors": "/platform/legal/subprocessors/",
     "https://blindsight.io/platform/legal/privacy": "/platform/legal/privacy/",
     "https://blindsight.io/privacy": "/privacy",
@@ -126,6 +138,12 @@ EXTRA_CSS = """
 
 def sha(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
+
+
+def text_sha(text: str) -> str:
+    """The platform's hash of a legal text: LF line ends, no trailing blank lines, one final newline."""
+    normal = text.replace("\r\n", "\n").replace("\r", "\n").rstrip("\n") + "\n"
+    return sha(normal.encode("utf-8"))
 
 
 def inline(s: str) -> str:
@@ -374,6 +392,17 @@ def main() -> int:
         raw_link = ""
         if slug == "eula":
             raw_link = '<p class="pl-raw">Plain text of this version, exactly as signed off: <a href="/platform/legal/eula/EULA-1.0.md">EULA-1.0.md</a></p>\n'
+        if slug == "dpa":
+            assert text_sha(md) == DPA_SHA256[version], f"{src}: DPA {version} does not have the recorded hash"
+            older = " ".join(
+                f'<a href="/platform/legal/dpa/{v}/">version {v}</a> (effective {html.escape(e)})'
+                for k, v, _, e, _ in EARLIER if k == "dpa"
+            )
+            raw_link = (
+                f'<p class="pl-raw">Plain text of this version: <a href="/platform/legal/dpa/DPA-{version}.md">DPA-{version}.md</a>'
+                f' &middot; SHA-256 {DPA_SHA256[version]}'
+                + (f" &middot; Earlier: {older}" if older else "") + "</p>\n"
+            )
         content = (
             f'<main id="main" class="pp-container pl-doc">\n  <div class="pp-tag">// Platform legal</div>\n'
             f'  <h1 class="pp-title">{html.escape("Blindsight " + title)}</h1>\n'
@@ -388,8 +417,40 @@ def main() -> int:
         if slug == "eula":
             shutil.copyfile(eula_path, d / "EULA-1.0.md")
             assert sha((d / "EULA-1.0.md").read_bytes()) == EULA_SHA256
+        if slug == "dpa":
+            (d / f"DPA-{version}.md").write_bytes(raw)
         index_items.append((slug, title, desc, version, dates))
         print(f"{slug}: version {version}, effective {effective}, {len(body)} bytes of html")
+
+    for slug, version, src, effective, replaced in EARLIER:
+        title, desc = next((t, ds) for s_, _, t, ds, _ in DOCS if s_ == slug)
+        raw = (a.source / src).read_bytes()
+        md = raw.decode("utf-8")
+        assert "\r" not in md and "—" not in md and "–" not in md, f"{src}: CR or dash character"
+        m = re.search(r"^Version (\d+\.\d+)[.,]", md, re.M)
+        assert m and m.group(1) == version, f"{src}: not version {version}"
+        assert text_sha(md) == DPA_SHA256[version], f"{src}: DPA {version} does not have the recorded hash"
+        body_md = re.sub(r"^Version [^\n]*\n\n", "", md, count=1, flags=re.M)
+        body_md = re.sub(r"^This (document|list|notice) covers the Blindsight platform[^\n]*\n\n", "", body_md, count=1, flags=re.M)
+        body = render(body_md)
+        content = (
+            f'<main id="main" class="pp-container pl-doc">\n  <div class="pp-tag">// Platform legal</div>\n'
+            f'  <h1 class="pp-title">{html.escape("Blindsight " + title)}</h1>\n'
+            f'  <div class="pp-updated">Version {version} &middot; Effective {html.escape(effective)} &middot; Replaced on {html.escape(replaced)}</div>\n'
+            f'  <p class="pl-print-url">blindsight.io/platform/legal/{slug}/{version}</p>\n'
+            f"  {scope_line()}\n"
+            f'  <p class="pl-scope">This is an earlier version, kept for reference. The current version is at '
+            f'<a href="/platform/legal/{slug}/">blindsight.io/platform/legal/{slug}</a>. A Customer that accepted this version '
+            f'remains under it until it accepts a newer one (EULA clause 18).</p>\n'
+            f'  <p class="pl-raw">Plain text of this version: <a href="/platform/legal/{slug}/{version}/DPA-{version}.md">DPA-{version}.md</a>'
+            f' &middot; SHA-256 {DPA_SHA256[version]}</p>\n'
+            f'  <div class="pp-section">\n{body}\n  </div>\n</main>\n'
+        )
+        d = OUT / slug / version
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(page(frame, title=f"Blindsight {title} {version}", desc=desc, slug=f"{slug}/{version}/", content=content), encoding="utf-8")
+        (d / f"DPA-{version}.md").write_bytes(raw)
+        print(f"{slug} {version}: earlier version, effective {effective}, {len(body)} bytes of html")
 
     tp = third_party_content(a.notices, a.effective, a.product_name)
     d = OUT / "third-party"
